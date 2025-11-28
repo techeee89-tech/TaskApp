@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>My Tasks App | PixelCraft</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Simple task app to add, complete and clear your daily tasks. Built in pure HTML, CSS and JavaScript." />
+  <style>
+    :root {
+      --bg: #020617;
+      --card: #020617;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56,189,248,0.12);
+      --accent-2: #22c55e;
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --border: #1f2937;
+      --radius-lg: 18px;
+      --radius-pill: 999px;
+      --font-main: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-main);
+      background: radial-gradient(circle at top, #0b1120 0, #020617 50%, #020617 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 14px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 420px;
+      border-radius: 20px;
+      border: 1px solid rgba(148,163,184,0.6);
+      background: rgba(15,23,42,0.96);
+      box-shadow: 0 24px 60px rgba(15,23,42,0.95);
+      padding: 16px 14px 14px;
+    }
+
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .app-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .app-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(148,163,184,0.7);
+      font-size: 10px;
+      color: var(--text-muted);
+      background: rgba(15,23,42,1);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin: 10px 0 10px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      border-radius: 14px;
+      border: 1px solid rgba(148,163,184,0.7);
+      background: rgba(15,23,42,0.98);
+      padding: 8px 10px;
+      font-size: 13px;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    input[type="text"]::placeholder {
+      color: #6b7280;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56,189,248,0.5);
+      background: rgba(15,23,42,1);
+    }
+
+    .btn {
+      border-radius: var(--radius-pill);
+      border: 1px solid transparent;
+      padding: 8px 14px;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.15s ease-out;
+    }
+
+    .btn-add {
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      color: #020617;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .btn-add:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 30px rgba(56,189,248,0.6);
+    }
+
+    .btn-clear {
+      border-color: rgba(248,113,113,0.6);
+      color: #fecaca;
+      background: rgba(127,29,29,0.32);
+      font-size: 11px;
+      padding-inline: 10px;
+    }
+
+    .btn-clear:hover {
+      border-color: #fecaca;
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .chip {
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(15,23,42,0.98);
+      border: 1px solid rgba(148,163,184,0.6);
+      font-size: 10px;
+    }
+
+    .chip span {
+      color: var(--accent-2);
+      font-weight: 600;
+    }
+
+    .task-list {
+      list-style: none;
+      max-height: 320px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 9px;
+      border-radius: 14px;
+      border: 1px solid rgba(31,41,55,0.9);
+      background: rgba(15,23,42,0.98);
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+
+    .task-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .task-checkbox {
+      margin-top: 1px;
+      accent-color: var(--accent-2);
+    }
+
+    .task-text {
+      word-break: break-word;
+    }
+
+    .task-text.done {
+      text-decoration: line-through;
+      color: #6b7280;
+    }
+
+    .task-meta {
+      font-size: 10px;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+
+    .task-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: flex-end;
+    }
+
+    .btn-small {
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.7);
+      padding: 3px 7px;
+      font-size: 10px;
+      cursor: pointer;
+      background: rgba(15,23,42,1);
+      color: var(--text-muted);
+    }
+
+    .btn-small:hover {
+      border-color: #fecaca;
+      color: #fecaca;
+    }
+
+    .empty-state {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 18px 12px 10px;
+    }
+
+    .empty-state span {
+      display: block;
+      font-size: 11px;
+      margin-top: 4px;
+    }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 8px;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="app-header">
+      <div>
+        <div class="app-title">My Tasks</div>
+        <div class="app-subtitle">Simple daily task app · by PixelCraft</div>
+      </div>
+      <div class="badge">Offline · Data saved on this device</div>
+    </div>
+
+    <div class="input-row">
+      <input
+        type="text"
+        id="taskInput"
+        placeholder="What do you want to get done today?"
+      />
+      <button class="btn btn-add" id="addBtn">Add</button>
+    </div>
+
+    <div class="stats-row">
+      <div class="chip">
+        Tasks: <span id="taskCount">0</span> · Done: <span id="doneCount">0</span>
+      </div>
+      <button class="btn btn-clear" id="clearBtn">Clear all</button>
+    </div>
+
+    <ul class="task-list" id="taskList">
+      <!-- Tasks appear here -->
+    </ul>
+
+    <div class="empty-state" id="emptyState">
+      No tasks yet.
+      <span>Add your first task above and start tracking your day.</span>
+    </div>
+
+    <div class="footer-note">
+      Tip: You can add this page to your home screen and use it like an app.
+    </div>
+  </div>
+
+  <script>
+    const taskInput = document.getElementById("taskInput");
+    const addBtn = document.getElementById("addBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const taskList = document.getElementById("taskList");
+    const emptyState = document.getElementById("emptyState");
+    const taskCount = document.getElementById("taskCount");
+    const doneCount = document.getElementById("doneCount");
+
+    let tasks = [];
+
+    function saveTasks() {
+      localStorage.setItem("pixelcraft_tasks", JSON.stringify(tasks));
+    }
+
+    function loadTasks() {
+      const saved = localStorage.getItem("pixelcraft_tasks");
+      if (saved) {
+        tasks = JSON.parse(saved);
+        renderTasks();
+      }
+    }
+
+    function updateStats() {
+      taskCount.textContent = tasks.length;
+      doneCount.textContent = tasks.filter(t => t.done).length;
+      emptyState.style.display = tasks.length ? "none" : "block";
+    }
+
+    function renderTasks() {
+      taskList.innerHTML = "";
+      tasks.forEach((task, index) => {
+        const li = document.createElement("li");
+        li.className = "task-item";
+
+        const main = document.createElement("div");
+        main.className = "task-main";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "task-checkbox";
+        checkbox.checked = task.done;
+        checkbox.addEventListener("change", () => toggleTask(index));
+
+        const textWrap = document.createElement("div");
+        const span = document.createElement("div");
+        span.className = "task-text" + (task.done ? " done" : "");
+        span.textContent = task.text;
+
+        const meta = document.createElement("div");
+        meta.className = "task-meta";
+        meta.textContent = task.createdAt;
+
+        textWrap.appendChild(span);
+        textWrap.appendChild(meta);
+
+        main.appendChild(checkbox);
+        main.appendChild(textWrap);
+
+        const actions = document.createElement("div");
+        actions.className = "task-actions";
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn-small";
+        delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", () => deleteTask(index));
+
+        actions.appendChild(delBtn);
+
+        li.appendChild(main);
+        li.appendChild(actions);
+
+        taskList.appendChild(li);
+      });
+
+      updateStats();
+    }
+
+    function addTask() {
+      const text = taskInput.value.trim();
+      if (!text) return;
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      tasks.unshift({
+        text,
+        done: false,
+        createdAt: "Added at " + timeStr,
+      });
+      taskInput.value = "";
+      saveTasks();
+      renderTasks();
+    }
+
+    function toggleTask(index) {
+      tasks[index].done = !tasks[index].done;
+      saveTasks();
+      renderTasks();
+    }
+
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      saveTasks();
+      renderTasks();
+    }
+
+    function clearTasks() {
+      if (!tasks.length) return;
+      if (confirm("Clear all tasks?")) {
+        tasks = [];
+        saveTasks();
+        renderTasks();
+      }
+    }
+
+    addBtn.addEventListener("click", addTask);
+    clearBtn.addEventListener("click", clearTasks);
+
+    taskInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") addTask();
+    });
+
+    loadTasks();
+  </script>
+</body>
+</html>
